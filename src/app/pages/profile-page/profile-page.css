@@ -1,0 +1,20 @@
+.profile { padding: var(--space-8) 0; display: grid; gap: var(--space-6); max-width: 720px; }
+.overline { font-size: 11px; letter-spacing: 0.08em; color: var(--color-red); }
+.profile__title { font: 400 40px/1.15 var(--font-serif); }
+.profile__meta { color: var(--color-muted); }
+.form { display: grid; gap: var(--space-5); }
+.field { display: grid; gap: var(--space-2); }
+.field__label { font-size: 14px; font-weight: 600; }
+.field input,
+.field textarea {
+  font: inherit;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  background: var(--color-white);
+}
+.check { display: flex; gap: var(--space-2); align-items: center; }
+.actions { display: grid; gap: var(--space-3); }
+.actions__status { color: var(--color-muted); font-size: 14px; }
+.actions__buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.btn--primary { background: var(--color-red); border-color: var(--color-red); color: var(--color-white); }
+.btn--primary:hover { background: var(--color-red-hover); }

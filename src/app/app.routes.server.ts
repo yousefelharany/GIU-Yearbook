@@ -8,6 +8,12 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Server
   },
   {
+    // The profile depends on the browser's session cookie and localStorage,
+    // so it is rendered in the browser only.
+    path: 'profile',
+    renderMode: RenderMode.Client
+  },
+  {
     path: '**',
     renderMode: RenderMode.Prerender
   }

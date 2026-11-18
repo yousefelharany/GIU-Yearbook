@@ -21,7 +21,7 @@ export class StudentCard {
 
   // The photo to show: the student's photo, or a placeholder if it failed.
   protected readonly photoSrc = computed(() =>
-    this.imageFailed() ? 'icons/user-round.svg' : this.student().photo,
+    this.imageFailed() ? 'images/placeholder-portrait.svg' : this.student().photo,
   );
 
   // Called by (error) in the template when the <img> fails to load.
