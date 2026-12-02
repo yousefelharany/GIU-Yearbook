@@ -1,0 +1,715 @@
+{
+  "info": {
+    "_postman_id": "75ea11b0-c2b3-4a6b-823a-8153f3ca1fa1",
+    "name": "GIU Yearbook API",
+    "description": "Lab 9: integration tests for the Laravel students API. Run it with the Collection Runner after seeding the 8 students (request 2).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1 List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('data is an array of at most 6', () => {",
+              "  const data = pm.response.json().data;",
+              "  pm.expect(data).to.be.an('array');",
+              "  pm.expect(data.length).to.be.at.most(6);",
+              "});",
+              "",
+              "pm.test('the first student has exactly the Angular Student keys', () => {",
+              "  const first = pm.response.json().data[0];",
+              "  pm.expect(first).to.have.all.keys('id', 'name', 'faculty', 'classYear', 'quote', 'photo', 'featured');",
+              "});",
+              "",
+              "pm.test('meta.total is at least 8', () => {",
+              "  pm.expect(pm.response.json().meta.total).to.be.at.least(8);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2 Create",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "",
+              "pm.test('returns the new student with an id', () => {",
+              "  const sent = JSON.parse(pm.request.body.raw);",
+              "  const student = pm.response.json().data;",
+              "  pm.expect(student.id).to.be.a('number');",
+              "  pm.expect(student.name).to.eql(sent.name);",
+              "  pm.collectionVariables.set('studentId', student.id); // the next requests use it",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Hana Mostafa\",\n  \"faculty\": \"Design\",\n  \"classYear\": 2028,\n  \"quote\": \"Design is how it works.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "3 Get one",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('data.id equals studentId', () => {",
+              "  pm.expect(pm.response.json().data.id).to.eql(Number(pm.collectionVariables.get('studentId')));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "{{studentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4 Replace",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('the three values changed', () => {",
+              "  const sent = JSON.parse(pm.request.body.raw);",
+              "  const student = pm.response.json().data;",
+              "  pm.expect(student.name).to.eql(sent.name);",
+              "  pm.expect(student.faculty).to.eql('Business');",
+              "  pm.expect(student.classYear).to.eql(2029);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "{{studentId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Hana M. Mostafa\",\n  \"faculty\": \"Business\",\n  \"classYear\": 2029,\n  \"quote\": \"Replaced with PUT.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "5 Change one",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('featured is true and the name is still the one from request 4', () => {",
+              "  const student = pm.response.json().data;",
+              "  pm.expect(student.featured).to.eql(true);",
+              "  pm.expect(student.name).to.eql('Hana M. Mostafa');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "{{studentId}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"featured\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "6 Invalid",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422: an empty body is the client\\'s mistake, not a crash', () => {",
+              "  pm.response.to.have.status(422);",
+              "  pm.expect(pm.response.json().errors).to.have.all.keys('name', 'faculty', 'classYear', 'quote');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "9 Filter",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('at least one student, every one in Design', () => {",
+              "  const data = pm.response.json().data;",
+              "  pm.expect(data.length).to.be.at.least(1);",
+              "  data.forEach((s) => pm.expect(s.faculty).to.eql('Design'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students?faculty=Design&per_page=50",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "faculty",
+              "value": "Design"
+            },
+            {
+              "key": "per_page",
+              "value": "50"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10 Search",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('at least one student, every name contains \"maya\" (any letter case)', () => {",
+              "  const data = pm.response.json().data;",
+              "  pm.expect(data.length).to.be.at.least(1);",
+              "  data.forEach((s) => pm.expect(s.name.toLowerCase()).to.include('maya'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students?search=maya",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "maya"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11 Sort",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('names come back in A-Z order', () => {",
+              "  const names = pm.response.json().data.map((s) => s.name);",
+              "  const sorted = [...names].sort((a, b) => a.localeCompare(b));",
+              "  pm.expect(names).to.eql(sorted);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students?sort=name&per_page=10",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "name"
+            },
+            {
+              "key": "per_page",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12 Page 1",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('3 students, current_page 1, last_page at least 2', () => {",
+              "  const body = pm.response.json();",
+              "  pm.expect(body.data.length).to.eql(3);",
+              "  pm.expect(body.meta.current_page).to.eql(1);",
+              "  pm.expect(body.meta.last_page).to.be.at.least(2);",
+              "});",
+              "",
+              "// Keep the ids for request 13.",
+              "pm.collectionVariables.set('page1Ids', JSON.stringify(pm.response.json().data.map((s) => s.id)));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students?page=1&per_page=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "per_page",
+              "value": "3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "13 Page 2",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('current_page is 2 and none of the ids is in page1Ids', () => {",
+              "  const body = pm.response.json();",
+              "  const page1Ids = JSON.parse(pm.collectionVariables.get('page1Ids'));",
+              "  pm.expect(body.meta.current_page).to.eql(2);",
+              "  body.data.forEach((s) => pm.expect(page1Ids).to.not.include(s.id));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students?page=2&per_page=3",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            },
+            {
+              "key": "per_page",
+              "value": "3"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "14 Bad sort",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422 and an errors object', () => {",
+              "  pm.response.to.have.status(422);",
+              "  pm.expect(pm.response.json().errors).to.be.an('object').that.has.property('sort');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students?sort=password",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "password"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "15 Bad per_page",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422 and an errors object', () => {",
+              "  pm.response.to.have.status(422);",
+              "  pm.expect(pm.response.json().errors).to.be.an('object').that.has.property('per_page');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students?per_page=500",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "per_page",
+              "value": "500"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "16 Upload photo",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "",
+              "pm.test('data.photo starts with https://res.cloudinary.com/', () => {",
+              "  pm.expect(pm.response.json().data.photo.startsWith('https://res.cloudinary.com/')).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}/photo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "{{studentId}}",
+            "photo"
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "photo",
+              "type": "file",
+              "src": "postman/test-photo.jpg"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "17 Upload a text file",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('422 and errors has photo', () => {",
+              "  pm.response.to.have.status(422);",
+              "  pm.expect(pm.response.json().errors).to.have.property('photo');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}/photo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "{{studentId}}",
+            "photo"
+          ]
+        },
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "photo",
+              "type": "file",
+              "src": "postman/not-an-image.txt"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7 Delete",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('204 No Content', () => pm.response.to.have.status(204));",
+              "",
+              "pm.test('the body is empty', () => {",
+              "  pm.expect(pm.response.text()).to.eql('');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "{{studentId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8 Get deleted",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/students/{{studentId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "students",
+            "{{studentId}}"
+          ]
+        }
+      }
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Always ask for JSON. Without this header Laravel answers a bad POST with a",
+          "// REDIRECT to an HTML page instead of a 422 JSON error.",
+          "pm.request.headers.upsert({ key: 'Accept', value: 'application/json' });"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "studentId",
+      "value": ""
+    },
+    {
+      "key": "page1Ids",
+      "value": ""
+    }
+  ]
+}
