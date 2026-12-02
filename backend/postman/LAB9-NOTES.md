@@ -9,6 +9,12 @@
 3. Send **2 Create** once per student from the lab's table (8 students), then right-click the collection → **Run collection**.
    Each run creates one student (request 2) and deletes it again at the end (requests 7 and 8), so the total stays at 8.
 
+## Collection run (Newman, Postman's command-line runner)
+
+`npx newman run postman/giu-yearbook.postman_collection.json --working-dir .` (from `backend/`):
+17 requests, 31 assertions, **29 passed**. The only failures are the two assertions of **16 Upload photo** (502),
+caused by the Cloudinary cloud name (see the note at the bottom). Every other request is green.
+
 ## Experiment A: safe and idempotent
 
 | Send this | Prediction | What I saw |
